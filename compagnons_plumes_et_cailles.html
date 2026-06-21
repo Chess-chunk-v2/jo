@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AnimaDex - Gestionnaire d'Animaux Domestiques Nouveaux (NAC)</title>
+    <!-- Tailwind CSS pour un design moderne -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome pour les icônes d'animaux et d'interface -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts pour une typographie épurée -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f4f7f5;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Masquer la scrollbar pour une expérience type "App mobile" */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex justify-center min-h-screen">
+
+    <!-- Container Principal format Mobile -->
+    <div class="w-full max-w-md bg-white flex flex-col min-h-screen shadow-2xl relative overflow-hidden pb-20">
+        
+        <!-- HEADER -->
+        <header class="bg-gradient-to-r from-emerald-600 to-teal-700 text-white px-5 pt-6 pb-5 rounded-b-[2rem] shadow-lg sticky top-0 z-40">
+            <div class="flex justify-between items-center">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-100">Mon Bestiaire Perso</span>
+                    <h1 class="text-2xl font-extrabold tracking-tight flex items-center gap-2">
+                        <i class="fa-solid fa-dragon text-emerald-200"></i> AnimaDex
+                    </h1>
+                </div>
+            </div>
+
+            <!-- Barre de recherche rapide intégrée au header -->
+            <div class="mt-4 relative">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-emerald-200">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" id="searchInput" oninput="filterAnimals()" placeholder="Rechercher par nom, espèce, type..." class="w-full pl-9 pr-4 py-2.5 bg-white/15 border border-white/10 text-white placeholder-emerald-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-white/40 text-sm backdrop-blur-sm transition-all">
+            </div>
+        </header>
+
+        <!-- CONTENU PRINCIPAL (Pages dynamiques) -->
+        <main class="flex-1 px-4 py-5 overflow-y-auto">
+
+            <!-- PAGE 1 : TABLEAU DE BORD (PANEL & LISTE) -->
+            <div id="page-dashboard" class="space-y-6">
+                <!-- Catégories / Filtres rapides -->
+                <div>
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Catégories</h2>
+                    <div class="flex gap-2.5 overflow-x-auto pb-2 no-scrollbar" id="categoryTabs">
+                        <button onclick="setCategoryFilter('all')" class="category-btn active px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-emerald-600 text-white" data-category="all">
+                            Tous (<span id="count-all">0</span>)
+                        </button>
+                        <button onclick="setCategoryFilter('Oiseau')" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-white text-slate-600 border border-slate-100 hover:bg-slate-50" data-category="Oiseau">
+                            🦜 Oiseaux (<span id="count-Oiseau">0</span>)
+                        </button>
+                        <button onclick="setCategoryFilter('Reptile')" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-white text-slate-600 border border-slate-100 hover:bg-slate-50" data-category="Reptile">
+                            🦎 Reptiles (<span id="count-Reptile">0</span>)
+                        </button>
+                        <button onclick="setCategoryFilter('Rongeur')" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-white text-slate-600 border border-slate-100 hover:bg-slate-50" data-category="Rongeur">
+                            🐹 Rongeurs (<span id="count-Rongeur">0</span>)
+                        </button>
+                        <button onclick="setCategoryFilter('Poisson')" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-white text-slate-600 border border-slate-100 hover:bg-slate-50" data-category="Poisson">
+                            🐠 Poissons (<span id="count-Poisson">0</span>)
+                        </button>
+                        <button onclick="setCategoryFilter('Amphibien')" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-white text-slate-600 border border-slate-100 hover:bg-slate-50" data-category="Amphibien">
+                            🐸 Amphibiens (<span id="count-Amphibien">0</span>)
+                        </button>
+                        <button onclick="setCategoryFilter('Autre')" class="category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-white text-slate-600 border border-slate-100 hover:bg-slate-50" data-category="Autre">
+                            ✨ Autres (<span id="count-Autre">0</span>)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats express du panel -->
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-3 rounded-2xl border border-emerald-100 text-center">
+                        <span class="text-2xl font-black text-emerald-800" id="stat-total">0</span>
+                        <p class="text-[10px] font-semibold text-emerald-600 uppercase tracking-wider mt-0.5">Total Animaux</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-amber-50 to-amber-100/50 p-3 rounded-2xl border border-amber-100 text-center">
+                        <span class="text-2xl font-black text-amber-800" id="stat-males">0</span>
+                        <p class="text-[10px] font-semibold text-amber-600 uppercase tracking-wider mt-0.5">Mâles (♂)</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-pink-50 to-pink-100/50 p-3 rounded-2xl border border-pink-100 text-center">
+                        <span class="text-2xl font-black text-pink-800" id="stat-femelles">0</span>
+                        <p class="text-[10px] font-semibold text-pink-600 uppercase tracking-wider mt-0.5">Femelles (♀)</p>
+                    </div>
+                </div>
+
+                <!-- Liste des Animaux -->
+                <div>
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Ma collection d'animaux</h2>
+                        <span class="text-xs text-slate-500" id="list-counter">0 animal</span>
+                    </div>
+
+                    <!-- Liste d'affichage -->
+                    <div class="space-y-3.5" id="animalsList">
+                        <!-- Généré de façon dynamique -->
+                    </div>
+
+                    <!-- État vide -->
+                    <div id="emptyState" class="hidden text-center py-12 px-4">
+                        <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400 text-3xl">
+                            <i class="fa-solid fa-feather"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-700 text-lg">Aucun animal enregistré</h3>
+                        <p class="text-slate-400 text-xs mt-1 max-w-[240px] mx-auto">Commencez par ajouter votre premier compagnon à plumes, écailles ou poils ras !</p>
+                        <button onclick="navigateTo('add')" class="mt-5 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl text-xs font-bold inline-flex items-center gap-2 shadow-md transition-all">
+                            <i class="fa-solid fa-plus"></i> Enregistrer un animal
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- PAGE 2 : FORMULAIRE D'AJOUT / ÉDITION -->
+            <div id="page-add" class="hidden space-y-5">
+                <div class="flex items-center gap-3 mb-2">
+                    <button onclick="navigateTo('dashboard')" class="bg-slate-100 hover:bg-slate-200 p-2.5 rounded-full text-slate-600 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-800" id="formTitle">Enregistrer un animal</h2>
+                        <p class="text-xs text-slate-400">Renseignez toutes ses caractéristiques uniques</p>
+                    </div>
+                </div>
+
+                <form id="animalForm" onsubmit="saveAnimal(event)" class="space-y-4">
+                    <input type="hidden" id="animalId">
+
+                    <!-- SELECTION DE LA PHOTO -->
+                    <div class="bg-slate-100 rounded-2xl p-4 border-2 border-dashed border-slate-200 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[180px]">
+                        <img id="photoPreview" class="absolute inset-0 w-full h-full object-cover hidden">
+                        <div id="photoPlaceholder" class="space-y-2 z-10">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mx-auto text-slate-400 shadow-sm">
+                                <i class="fa-solid fa-camera text-lg"></i>
+                            </div>
+                            <p class="text-xs font-semibold text-slate-600">Prendre / Choisir une photo</p>
+                            <p class="text-[10px] text-slate-400">Prenez une photo en direct ou importez une image</p>
+                        </div>
+                        <!-- Bouton de suppression de la photo si affichée -->
+                        <button type="button" id="deletePhotoBtn" onclick="removePhoto()" class="absolute top-2 right-2 bg-rose-500 hover:bg-rose-600 text-white p-2 rounded-full shadow-md transition-all hidden z-20">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                        
+                        <!-- Options de sélection -->
+                        <div class="mt-3 flex gap-2 z-10" id="photoActions">
+                            <button type="button" onclick="triggerCameraInput()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md flex items-center gap-1.5">
+                                <i class="fa-solid fa-camera"></i> Appareil photo / Fichier
+                            </button>
+                        </div>
+                        <input type="file" id="cameraInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                    </div>
+
+                    <!-- IDENTITÉ DE L'ANIMAL -->
+                    <div class="space-y-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Informations Générales</h3>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Nom de l'animal *</label>
+                            <input type="text" id="animalName" required placeholder="Ex: Cookie, Kiwi, Ziggy..." class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Type d'animal *</label>
+                                <select id="animalCategory" required onchange="onCategoryChange()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                                    <option value="">Sélectionner...</option>
+                                    <option value="Oiseau">🦜 Oiseau</option>
+                                    <option value="Reptile">🦎 Reptile</option>
+                                    <option value="Rongeur">🐹 Rongeur</option>
+                                    <option value="Poisson">🐠 Poisson</option>
+                                    <option value="Amphibien">🐸 Amphibien</option>
+                                    <option value="Autre">✨ Autre</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Espèce précise *</label>
+                                <input type="text" id="animalSpecies" required placeholder="Ex: Perruche, Tortue d'Hermann..." list="speciesSuggestions" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                                <datalist id="speciesSuggestions">
+                                    <!-- Rempli dynamiquement en JS selon le Type -->
+                                </datalist>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Sexe</label>
+                                <div class="grid grid-cols-3 gap-1 bg-slate-50 p-1 rounded-xl border border-slate-200">
+                                    <button type="button" onclick="setSex('M')" id="sex-M" class="py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:bg-slate-100 transition-all">♂ M</button>
+                                    <button type="button" onclick="setSex('F')" id="sex-F" class="py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:bg-slate-100 transition-all">♀ F</button>
+                                    <button type="button" onclick="setSex('U')" id="sex-U" class="py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-sm transition-all">?</button>
+                                </div>
+                                <input type="hidden" id="animalSex" value="U">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Date d'acquisition</label>
+                                <input type="date" id="animalDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Date de naissance</label>
+                                <input type="date" id="animalBirthDate" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CARACTÉRISTIQUES SPÉCIFIQUES -->
+                    <div class="space-y-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Suivi d'État & Physique</h3>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Poids actuel</label>
+                                <div class="relative">
+                                    <input type="number" step="0.01" id="animalWeight" placeholder="Ex: 120" class="w-full pl-3 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                                    <span class="absolute right-3 inset-y-0 flex items-center text-xs font-semibold text-slate-400">g</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Régime alimentaire</label>
+                                <input type="text" id="animalDiet" placeholder="Ex: Graines, Insectes, Foin..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
+
+                        <div class="space-y-3 pt-2 border-t border-slate-100">
+                            <!-- Case à cocher Hibernation -->
+                            <label class="flex items-center gap-2 cursor-pointer py-1">
+                                <input type="checkbox" id="animalIsHibernating" onchange="toggleHibernationDates()" class="w-4 h-4 text-emerald-600 border-slate-300 rounded focus:ring-emerald-500">
+                                <span class="text-xs font-bold text-slate-700">Cet animal hiberne</span>
+                            </label>
+                            
+                            <!-- Champs d'hibernation sans année obligatoire (texte libre) -->
+                            <div id="hibernationDatesContainer" class="hidden grid grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100 transition-all">
+                                <div class="col-span-2">
+                                    <p class="text-[10px] text-slate-400 italic mb-2">L'année n'est pas nécessaire si c'est tous les ans.</p>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Début d'hibernation</label>
+                                    <input type="text" id="animalHibernationStart" placeholder="Ex: 15 Novembre" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-500 mb-1">Fin d'hibernation</label>
+                                    <input type="text" id="animalHibernationEnd" placeholder="Ex: 15 Mars" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Option animal décédé -->
+                        <div class="pt-2 border-t border-slate-100">
+                            <label class="flex items-center gap-2 cursor-pointer py-1">
+                                <input type="checkbox" id="animalIsDeceased" class="w-4 h-4 text-rose-600 border-slate-300 rounded focus:ring-rose-500">
+                                <span class="text-xs font-bold text-rose-600 flex items-center gap-1">
+                                    <i class="fa-solid fa-rainbow"></i> Cet animal est mort
+                                </span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Notes et particularités</label>
+                            <textarea id="animalNotes" rows="3" placeholder="Mutations de couleurs, caractère, numéro de bague, antécédents, etc." class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- BOUTONS D'ACTION DU FORMULAIRE -->
+                    <div class="pt-2 flex gap-3">
+                        <button type="button" onclick="navigateTo('dashboard')" class="flex-1 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl text-xs transition-all">
+                            Annuler
+                        </button>
+                        <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold rounded-2xl text-xs shadow-md shadow-emerald-600/20 hover:from-emerald-700 hover:to-teal-700 transition-all">
+                            Enregistrer l'animal
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+
+            <!-- PAGE 3 : FICHE DÉTAILLÉE (VISUALISATION) -->
+            <div id="page-details" class="hidden space-y-6">
+                <!-- En-tête avec bouton retour et suppression -->
+                <div class="flex justify-between items-center">
+                    <button onclick="navigateTo('dashboard')" class="bg-slate-100 hover:bg-slate-200 p-2.5 rounded-full text-slate-600 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+                    <div class="flex gap-2">
+                        <button id="detailsEditBtn" class="bg-blue-50 hover:bg-blue-100 text-blue-600 p-2.5 rounded-full transition" title="Modifier">
+                            <i class="fa-solid fa-pen text-sm"></i>
+                        </button>
+                        <button id="detailsDeleteBtn" class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-2.5 rounded-full transition" title="Supprimer">
+                            <i class="fa-solid fa-trash text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carte d'identité visuelle -->
+                <div class="bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-xl">
+                    <div class="h-64 relative bg-slate-900 flex items-center justify-center">
+                        <img id="detailPhoto" src="" alt="Photo de l'animal" class="w-full h-full object-cover">
+                        <!-- Dégradé sombre pour lisibilité du titre -->
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent p-5 pt-16 flex justify-between items-end">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span id="detailSexBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase text-white"></span>
+                                    <span id="detailCategoryBadge" class="bg-white/20 backdrop-blur-md text-white px-2.5 py-0.5 rounded-lg text-[10px] font-bold"></span>
+                                </div>
+                                <h2 id="detailName" class="text-2xl font-black text-white mt-1"></h2>
+                                <p id="detailSpecies" class="text-emerald-300 text-xs font-semibold"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Infos clés -->
+                    <div class="p-5 space-y-5">
+                        <div id="detailStatusBox" class="flex items-center gap-3 p-3 rounded-2xl">
+                            <!-- Dynamique : Statut d'hibernation / Décès -->
+                        </div>
+
+                        <!-- Grille de spécifications -->
+                        <div class="grid grid-cols-2 gap-3.5">
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Date de Naissance</span>
+                                <span id="detailBirthDate" class="text-xs font-bold text-slate-700 block mt-1">-</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Date d'Arrivée</span>
+                                <span id="detailDate" class="text-xs font-bold text-slate-700 block mt-1">-</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Âge Estimé</span>
+                                <span id="detailAge" class="text-xs font-bold text-slate-700 block mt-1">-</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Poids</span>
+                                <span id="detailWeight" class="text-xs font-bold text-slate-700 block mt-1">-</span>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100 col-span-2">
+                                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest block">Régime Alimentaire</span>
+                                <span id="detailDiet" class="text-xs font-bold text-slate-700 block mt-1">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Notes additionnelles -->
+                        <div class="bg-amber-50/50 p-4 rounded-2xl border border-amber-100/50">
+                            <h4 class="text-[10px] font-extrabold text-amber-800 uppercase tracking-widest flex items-center gap-1.5 mb-2">
+                                <i class="fa-solid fa-note-sticky"></i> Notes & Observations
+                            </h4>
+                            <p id="detailNotes" class="text-xs text-slate-600 leading-relaxed italic"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- NAVIGATION DE BAS -->
+        <nav class="absolute bottom-0 inset-x-0 bg-white border-t border-slate-100 py-2.5 px-6 flex justify-around items-center z-40 shadow-inner">
+            <button onclick="navigateTo('dashboard')" class="nav-btn flex flex-col items-center gap-1 text-emerald-600 font-bold transition-all" id="nav-dashboard">
+                <i class="fa-solid fa-grip text-lg"></i>
+                <span class="text-[10px]">Dashboard</span>
+            </button>
+            <button onclick="navigateTo('add')" class="flex flex-col items-center -translate-y-5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 rounded-full shadow-lg shadow-emerald-600/30 hover:scale-105 active:scale-95 transition-all" id="nav-add">
+                <i class="fa-solid fa-plus text-xl"></i>
+            </button>
+            <button onclick="openSettingsModal()" class="nav-btn flex flex-col items-center gap-1 text-slate-400 font-bold transition-all" id="nav-settings">
+                <i class="fa-solid fa-sliders text-lg"></i>
+                <span class="text-[10px]">Paramètres</span>
+            </button>
+        </nav>
+
+        <!-- MODAL DES PARAMÈTRES -->
+        <div id="settingsModal" class="fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4 hidden backdrop-blur-sm">
+            <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl p-5 space-y-4">
+                <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+                    <h3 class="font-extrabold text-base text-slate-800 flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-emerald-600"></i> Paramètres
+                    </h3>
+                    <button onclick="closeSettingsModal()" class="text-slate-400 hover:text-slate-600 bg-slate-100 p-2 rounded-full transition">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-4 py-2">
+                    <!-- Export / Import de données -->
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Sauvegarde & Restauration</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="exportData()" class="flex items-center justify-center gap-2 py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all">
+                                <i class="fa-solid fa-download text-emerald-600"></i> Exporter
+                            </button>
+                            <button onclick="importTrigger.click()" class="flex items-center justify-center gap-2 py-2.5 bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-xl text-xs font-bold transition-all">
+                                <i class="fa-solid fa-upload text-teal-600"></i> Importer
+                            </button>
+                            <input type="file" id="importTrigger" class="hidden" accept=".json" onchange="importData(event)">
+                        </div>
+                    </div>
+
+                    <!-- Options de gestion -->
+                    <div class="space-y-2 pt-2 border-t border-slate-100">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Gestion de la base</h4>
+                        <button onclick="confirmResetAll()" class="w-full flex items-center justify-center gap-2 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-xs font-bold border border-rose-100 transition-all">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Vider la base de données
+                        </button>
+                    </div>
+                </div>
+
+                <button onclick="closeSettingsModal()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">
+                    Fermer
+                </button>
+            </div>
+        </div>
+
+        <!-- NOTIFICATION TOAST -->
+        <div id="toast" class="fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50">
+            <span id="toastIcon"></span>
+            <span id="toastMessage">Un message</span>
+        </div>
+
+    </div>
+
+    <!-- SCRIPT DE L'APPLICATION -->
+    <script>
+        // État global de l'application
+        let state = {
+            animals: [],
+            currentFilter: 'all',
+            currentSex: 'U',
+            uploadedImage: null
+        };
+
+        // Liste prédéfinie de suggestions d'espèces
+        const speciesPresets = {
+            'Oiseau': ['Perruche ondulée', 'Toui Catherine', 'Perruche calopsitte', 'Canari', 'Inseparable', 'Toui céleste', 'Padda de Java', 'Diamant de Gould', 'Diamant mandarin'],
+            'Reptile': ['Tortue d\'Hermann', 'Tortue de terre', 'Gecko léopard', 'Pogona vitticeps', 'Serpent des blés', 'Python royal', 'Tortue de Floride'],
+            'Rongeur': ['Hamster nain', 'Cochon d\'Inde', 'Chinchilla', 'Lapin nain (Lagomorphe)', 'Rat domestique', 'Gerbille', 'Octodon'],
+            'Poisson': ['Poisson rouge', 'Combattant (Betta)', 'Guppy', 'Neon bleu', 'Scalaire', 'Discus', 'Poisson nettoyeur'],
+            'Amphibien': ['Axolotl', 'Grenouille rieuse', 'Dendrobate', 'Triton'],
+            'Autre': ['Furet', 'Escargot géant d\'Afrique', 'Phasme batton', 'Crevette d\'eau douce']
+        };
+
+        // Initialisation de l'application
+        window.addEventListener('DOMContentLoaded', () => {
+            loadFromLocalStorage();
+            navigateTo('dashboard');
+        });
+
+        // Navigation simplifiée par page ID
+        function navigateTo(pageId) {
+            document.getElementById('page-dashboard').classList.add('hidden');
+            document.getElementById('page-add').classList.add('hidden');
+            document.getElementById('page-details').classList.add('hidden');
+
+            // Reset l'état du menu de navigation
+            document.getElementById('nav-dashboard').classList.remove('text-emerald-600');
+            document.getElementById('nav-dashboard').classList.add('text-slate-400');
+            document.getElementById('nav-settings').classList.remove('text-emerald-600');
+            document.getElementById('nav-settings').classList.add('text-slate-400');
+
+            if (pageId === 'dashboard') {
+                document.getElementById('page-dashboard').classList.remove('hidden');
+                document.getElementById('nav-dashboard').classList.add('text-emerald-600');
+                document.getElementById('nav-dashboard').classList.remove('text-slate-400');
+                renderAnimals();
+            } else if (pageId === 'add') {
+                document.getElementById('page-add').classList.remove('hidden');
+                resetForm();
+            } else if (pageId === 'details') {
+                document.getElementById('page-details').classList.remove('hidden');
+            }
+        }
+
+        // CHARGEMENT / SAUVEGARDE LOCALE
+        function saveToLocalStorage() {
+            localStorage.setItem('animadex_data', JSON.stringify(state.animals));
+        }
+
+        function loadFromLocalStorage() {
+            const data = localStorage.getItem('animadex_data');
+            if (data) {
+                try {
+                    state.animals = JSON.parse(data);
+                } catch(e) {
+                    state.animals = [];
+                }
+            } else {
+                state.animals = [];
+                saveToLocalStorage();
+            }
+        }
+
+        // AFFICHAGE DE LA LISTE & DU PANEL
+        function renderAnimals() {
+            const container = document.getElementById('animalsList');
+            const emptyState = document.getElementById('emptyState');
+            const searchVal = document.getElementById('searchInput').value.toLowerCase();
+            
+            // Calculer et mettre à jour les comptes de filtres
+            updateFiltersCount();
+
+            // Filtrer la liste
+            const filtered = state.animals.filter(item => {
+                const matchCategory = state.currentFilter === 'all' || item.category === state.currentFilter;
+                const matchSearch = item.name.toLowerCase().includes(searchVal) || 
+                                    item.species.toLowerCase().includes(searchVal) ||
+                                    item.category.toLowerCase().includes(searchVal);
+                return matchCategory && matchSearch;
+            });
+
+            // Vider le conteneur
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                document.getElementById('list-counter').innerText = `0 animal`;
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            document.getElementById('list-counter').innerText = `${filtered.length} animal${filtered.length > 1 ? 'aux' : ''}`;
+
+            filtered.forEach(animal => {
+                const ageText = calculateAge(animal.birthDate || animal.date);
+                const sexColor = animal.sex === 'M' ? 'bg-amber-100 text-amber-800' : animal.sex === 'F' ? 'bg-pink-100 text-pink-800' : 'bg-slate-100 text-slate-600';
+                const sexSym = animal.sex === 'M' ? '♂ M' : animal.sex === 'F' ? '♀ F' : '? Inconnu';
+                
+                // Déterminer l'icône par catégorie
+                let icon = '🐾';
+                if(animal.category === 'Oiseau') icon = '🦜';
+                else if(animal.category === 'Reptile') icon = '🦎';
+                else if(animal.category === 'Rongeur') icon = '🐹';
+                else if(animal.category === 'Poisson') icon = '🐠';
+                else if(animal.category === 'Amphibien') icon = '🐸';
+
+                const card = document.createElement('div');
+                card.className = "bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all duration-200 flex items-center gap-4 cursor-pointer";
+                card.onclick = () => showDetails(animal.id);
+
+                // Détermination du badge de statut (Décédé en priorité)
+                let statusBadge = `<span class="text-[10px] px-2 py-0.5 mt-2 rounded-full bg-emerald-50 text-emerald-700 font-medium">❇️ Actif</span>`;
+                if (animal.isDeceased) {
+                    statusBadge = `<span class="text-[10px] px-2 py-0.5 mt-2 rounded-full bg-rose-50 text-rose-700 font-medium">🌈 Décédé</span>`;
+                } else if (animal.isHibernating) {
+                    statusBadge = `<span class="text-[10px] px-2 py-0.5 mt-2 rounded-full bg-blue-50 text-blue-700 font-medium">💤 Hibernation</span>`;
+                }
+
+                card.innerHTML = `
+                    <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-100 flex-shrink-0 border border-slate-100 relative">
+                        <img src="${animal.photo || 'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&q=80&w=200'}" alt="${animal.name}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${sexColor}">${sexSym}</span>
+                            <span class="text-[9px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">${icon} ${animal.category}</span>
+                        </div>
+                        <h4 class="font-extrabold text-slate-800 truncate text-base leading-tight">${animal.name}</h4>
+                        <p class="text-xs text-slate-400 truncate">${animal.species}</p>
+                    </div>
+                    <div class="text-right flex flex-col justify-between items-end h-full">
+                        <span class="text-[10px] font-bold text-slate-400">${ageText || 'Non spécifié'}</span>
+                        ${statusBadge}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // CALCULS DE STATISTIQUES ET FILTRES
+        function updateFiltersCount() {
+            // Totaux Panel
+            const total = state.animals.length;
+            const males = state.animals.filter(a => a.sex === 'M').length;
+            const femelles = state.animals.filter(a => a.sex === 'F').length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-males').innerText = males;
+            document.getElementById('stat-femelles').innerText = femelles;
+
+            // Filtres individuels
+            document.getElementById('count-all').innerText = total;
+            ['Oiseau', 'Reptile', 'Rongeur', 'Poisson', 'Amphibien', 'Autre'].forEach(cat => {
+                const count = state.animals.filter(a => a.category === cat).length;
+                document.getElementById(`count-${cat}`).innerText = count;
+            });
+        }
+
+        function setCategoryFilter(category) {
+            state.currentFilter = category;
+            
+            // Mettre à jour l'apparence des boutons de filtres
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if (btn.getAttribute('data-category') === category) {
+                    btn.className = "category-btn active px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-emerald-600 text-white";
+                } else {
+                    btn.className = "category-btn px-4 py-2 rounded-2xl text-xs font-bold whitespace-nowrap transition-all shadow-sm bg-white text-slate-600 border border-slate-100 hover:bg-slate-50";
+                }
+            });
+
+            renderAnimals();
+        }
+
+        function filterAnimals() {
+            renderAnimals();
+        }
+
+        // ÉDITION / ENREGISTREMENT ET GESTION DES IMAGES
+        function triggerCameraInput() {
+            document.getElementById('cameraInput').click();
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                setPhoto(event.target.result);
+                showToast("📸 Photo chargée avec succès !", "success");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setPhoto(base64OrUrl) {
+            state.uploadedImage = base64OrUrl;
+            const preview = document.getElementById('photoPreview');
+            const placeholder = document.getElementById('photoPlaceholder');
+            const delBtn = document.getElementById('deletePhotoBtn');
+
+            preview.src = base64OrUrl;
+            preview.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+            delBtn.classList.remove('hidden');
+        }
+
+        function removePhoto() {
+            state.uploadedImage = null;
+            document.getElementById('photoPreview').classList.add('hidden');
+            document.getElementById('photoPlaceholder').classList.remove('hidden');
+            document.getElementById('deletePhotoBtn').classList.add('hidden');
+            document.getElementById('cameraInput').value = '';
+        }
+
+        // CHANGEMENT DE CATÉGORIE - AUTOCOMPLETE DES ESPÈCES
+        function onCategoryChange() {
+            const cat = document.getElementById('animalCategory').value;
+            const datalist = document.getElementById('speciesSuggestions');
+            datalist.innerHTML = '';
+            
+            if (speciesPresets[cat]) {
+                speciesPresets[cat].forEach(sp => {
+                    const option = document.createElement('option');
+                    option.value = sp;
+                    datalist.appendChild(option);
+                });
+            }
+        }
+
+        // GESTION DU SEXE
+        function setSex(sex) {
+            state.currentSex = sex;
+            document.getElementById('animalSex').value = sex;
+            
+            // Reset boutons
+            ['M', 'F', 'U'].forEach(s => {
+                const btn = document.getElementById(`sex-${s}`);
+                if (s === sex) {
+                    let colorClass = "bg-emerald-600 text-white shadow-sm";
+                    if (sex === 'M') colorClass = "bg-amber-600 text-white shadow-sm";
+                    if (sex === 'F') colorClass = "bg-pink-600 text-white shadow-sm";
+                    btn.className = `py-1.5 text-xs font-bold rounded-lg ${colorClass} transition-all`;
+                } else {
+                    btn.className = "py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:bg-slate-100 transition-all";
+                }
+            });
+        }
+
+        // GESTION DE LA VISIBILITÉ DES DATES D'HIBERNATION
+        function toggleHibernationDates() {
+            const checkbox = document.getElementById('animalIsHibernating');
+            const container = document.getElementById('hibernationDatesContainer');
+            if (checkbox.checked) {
+                container.classList.remove('hidden');
+            } else {
+                container.classList.add('hidden');
+            }
+        }
+
+        // MODALS DES PARAMÈTRES
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('hidden');
+            
+            // Highlight sur l'icône de navigation
+            document.getElementById('nav-settings').classList.add('text-emerald-600');
+            document.getElementById('nav-settings').classList.remove('text-slate-400');
+            document.getElementById('nav-dashboard').classList.remove('text-emerald-600');
+            document.getElementById('nav-dashboard').classList.add('text-slate-400');
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+            
+            // Retrait de la surbrillance si on est toujours sur le dashboard
+            document.getElementById('nav-settings').classList.remove('text-emerald-600');
+            document.getElementById('nav-settings').classList.add('text-slate-400');
+            document.getElementById('nav-dashboard').classList.add('text-emerald-600');
+            document.getElementById('nav-dashboard').classList.remove('text-slate-400');
+        }
+
+        // ENREGISTRER L'ANIMAL
+        function saveAnimal(e) {
+            e.preventDefault();
+
+            const id = document.getElementById('animalId').value;
+            const name = document.getElementById('animalName').value.trim();
+            const category = document.getElementById('animalCategory').value;
+            const species = document.getElementById('animalSpecies').value.trim();
+            const sex = document.getElementById('animalSex').value;
+            const date = document.getElementById('animalDate').value;
+            const birthDate = document.getElementById('animalBirthDate').value;
+            const weight = document.getElementById('animalWeight').value;
+            const diet = document.getElementById('animalDiet').value.trim();
+            const isHibernating = document.getElementById('animalIsHibernating').checked;
+            const hibernationStart = document.getElementById('animalHibernationStart').value.trim();
+            const hibernationEnd = document.getElementById('animalHibernationEnd').value.trim();
+            const isDeceased = document.getElementById('animalIsDeceased').checked;
+            const notes = document.getElementById('animalNotes').value.trim();
+            const photo = state.uploadedImage;
+
+            if(!name || !category || !species) {
+                showToast("⚠️ Veuillez remplir tous les champs obligatoires (*)", "error");
+                return;
+            }
+
+            if (id) {
+                // Modification d'un animal existant
+                const idx = state.animals.findIndex(a => a.id === id);
+                if (idx !== -1) {
+                    state.animals[idx] = { id, name, category, species, sex, date, birthDate, weight, diet, isHibernating, hibernationStart, hibernationEnd, isDeceased, notes, photo };
+                    showToast("✅ Fiche mise à jour !", "success");
+                }
+            } else {
+                // Nouvel animal
+                const newId = 'anim_' + Date.now();
+                state.animals.push({ id: newId, name, category, species, sex, date, birthDate, weight, diet, isHibernating, hibernationStart, hibernationEnd, isDeceased, notes, photo });
+                showToast("🎉 Compagnon enregistré avec succès !", "success");
+            }
+
+            saveToLocalStorage();
+            navigateTo('dashboard');
+        }
+
+        // CHARGER LE FORMULAIRE POUR ÉDITION
+        function editAnimal(id) {
+            const animal = state.animals.find(a => a.id === id);
+            if (!animal) return;
+
+            navigateTo('add');
+            document.getElementById('formTitle').innerText = `Modifier ${animal.name}`;
+            
+            document.getElementById('animalId').value = animal.id;
+            document.getElementById('animalName').value = animal.name;
+            document.getElementById('animalCategory').value = animal.category;
+            onCategoryChange();
+            document.getElementById('animalSpecies').value = animal.species;
+            document.getElementById('animalDate').value = animal.date || "";
+            document.getElementById('animalBirthDate').value = animal.birthDate || "";
+            document.getElementById('animalWeight').value = animal.weight || "";
+            document.getElementById('animalDiet').value = animal.diet || "";
+            
+            // Hibernation
+            document.getElementById('animalIsHibernating').checked = animal.isHibernating || false;
+            document.getElementById('animalHibernationStart').value = animal.hibernationStart || "";
+            document.getElementById('animalHibernationEnd').value = animal.hibernationEnd || "";
+            toggleHibernationDates();
+
+            // Décès
+            document.getElementById('animalIsDeceased').checked = animal.isDeceased || false;
+
+            document.getElementById('animalNotes').value = animal.notes || "";
+
+            setSex(animal.sex || 'U');
+
+            if (animal.photo) {
+                setPhoto(animal.photo);
+            } else {
+                removePhoto();
+            }
+        }
+
+        // FICHE DÉTAILLÉE D'UN ANIMAL
+        function showDetails(id) {
+            const animal = state.animals.find(a => a.id === id);
+            if (!animal) return;
+
+            navigateTo('details');
+
+            // Configuration des boutons d'actions
+            document.getElementById('detailsEditBtn').onclick = () => editAnimal(id);
+            document.getElementById('detailsDeleteBtn').onclick = () => confirmDelete(id);
+
+            // Remplissage des informations de la fiche
+            document.getElementById('detailPhoto').src = animal.photo || 'https://images.unsplash.com/photo-1548247416-ec66f4900b2e?auto=format&fit=crop&q=80&w=400';
+            document.getElementById('detailName').innerText = animal.name;
+            document.getElementById('detailSpecies').innerText = animal.species;
+
+            // Badges sexe et catégorie
+            const sexBadge = document.getElementById('detailSexBadge');
+            if (animal.sex === 'M') {
+                sexBadge.innerText = '♂ Mâle';
+                sexBadge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase text-white bg-amber-600';
+            } else if (animal.sex === 'F') {
+                sexBadge.innerText = '♀ Femelle';
+                sexBadge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase text-white bg-pink-600';
+            } else {
+                sexBadge.innerText = '? Inconnu';
+                sexBadge.className = 'px-2 py-0.5 rounded-lg text-[10px] font-black uppercase text-white bg-slate-500';
+            }
+
+            document.getElementById('detailCategoryBadge').innerText = animal.category;
+
+            // Affichage dynamique du statut d'hibernation / Décès (Décès prioritaire)
+            const statusBox = document.getElementById('detailStatusBox');
+            if (animal.isDeceased) {
+                statusBox.className = "flex items-center gap-3 p-3 rounded-2xl bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold";
+                statusBox.innerHTML = `<i class="fa-solid fa-rainbow text-base text-rose-500"></i> En mémoire de ${animal.name} (Décédé)`;
+            } else if (animal.isHibernating) {
+                let datesText = "";
+                if (animal.hibernationStart && animal.hibernationEnd) {
+                    datesText = ` (du ${animal.hibernationStart} au ${animal.hibernationEnd})`;
+                } else if (animal.hibernationStart) {
+                    datesText = ` (depuis le ${animal.hibernationStart})`;
+                }
+                statusBox.className = "flex items-center gap-3 p-3 rounded-2xl bg-blue-50 text-blue-800 border border-blue-100 text-xs font-bold";
+                statusBox.innerHTML = `<i class="fa-solid fa-moon text-base animate-pulse"></i> Actuellement en hibernation${datesText}`;
+            } else {
+                statusBox.className = "flex items-center gap-3 p-3 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-100 text-xs font-bold";
+                statusBox.innerHTML = `<i class="fa-solid fa-heart-pulse text-base"></i> Actif`;
+            }
+
+            // Grille de specs
+            document.getElementById('detailBirthDate').innerText = animal.birthDate ? formatDate(animal.birthDate) : 'Non renseignée';
+            document.getElementById('detailDate').innerText = animal.date ? formatDate(animal.date) : 'Inconnue';
+            document.getElementById('detailAge').innerText = (animal.birthDate || animal.date) ? calculateAge(animal.birthDate || animal.date) : 'Non spécifié';
+            document.getElementById('detailWeight').innerText = animal.weight ? `${animal.weight} g` : 'Non renseigné';
+            document.getElementById('detailDiet').innerText = animal.diet || 'Non renseigné';
+
+            // Notes
+            document.getElementById('detailNotes').innerText = animal.notes || "Aucune observation enregistrée pour le moment. Appuyez sur modifier pour ajouter des caractéristiques de comportement ou d'habitat.";
+        }
+
+        // CONFIRMATIONS PERSONNALISÉES (SUPPRESSION ET RESET)
+        function confirmDelete(id) {
+            const animal = state.animals.find(a => a.id === id);
+            if (!animal) return;
+
+            const confirmBox = document.createElement('div');
+            confirmBox.id = "customConfirmOverlay";
+            confirmBox.className = "fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4 backdrop-blur-sm";
+            confirmBox.innerHTML = `
+                <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center space-y-4 shadow-2xl">
+                    <div class="w-16 h-16 bg-rose-50 rounded-full flex items-center justify-center mx-auto text-rose-500 text-2xl">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg text-slate-800">Supprimer ${animal.name} ?</h3>
+                        <p class="text-xs text-slate-400 mt-1">Cette action est définitive et effacera toutes ses données.</p>
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button onclick="document.getElementById('customConfirmOverlay').remove()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">
+                            Annuler
+                        </button>
+                        <button onclick="executeDelete('${id}')" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md shadow-rose-600/20 transition-all">
+                            Oui, supprimer
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmBox);
+        }
+
+        function executeDelete(id) {
+            state.animals = state.animals.filter(a => a.id !== id);
+            saveToLocalStorage();
+            document.getElementById('customConfirmOverlay').remove();
+            showToast("🧹 Animal retiré de la collection !", "success");
+            navigateTo('dashboard');
+        }
+
+        // CONFIRMATION DE RÉINITIALISATION DE LA BASE
+        function confirmResetAll() {
+            if (state.animals.length === 0) {
+                showToast("⚠️ Votre base de données est déjà vide !", "info");
+                return;
+            }
+
+            const confirmBox = document.createElement('div');
+            confirmBox.id = "customResetOverlay";
+            confirmBox.className = "fixed inset-0 bg-slate-950/70 z-50 flex items-center justify-center p-4 backdrop-blur-sm";
+            confirmBox.innerHTML = `
+                <div class="bg-white rounded-3xl w-full max-w-sm p-6 text-center space-y-4 shadow-2xl">
+                    <div class="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center mx-auto text-rose-600 text-2xl">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-extrabold text-lg text-slate-800">Tout supprimer ?</h3>
+                        <p class="text-xs text-slate-400 mt-1">Vous allez effacer définitivement les <b>${state.animals.length} fiches</b> d'animaux actuellement enregistrées.</p>
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button onclick="document.getElementById('customResetOverlay').remove()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs transition-all">
+                            Annuler
+                        </button>
+                        <button onclick="executeResetAll()" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-md shadow-rose-600/20 transition-all">
+                            Tout vider
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(confirmBox);
+        }
+
+        function executeResetAll() {
+            state.animals = [];
+            saveToLocalStorage();
+            document.getElementById('customResetOverlay').remove();
+            closeSettingsModal();
+            showToast("🧹 Base de données entièrement réinitialisée", "success");
+            navigateTo('dashboard');
+        }
+
+        // RESET COMPLET DU FORMULAIRE POUR UN NOUVEL ENREGISTREMENT
+        function resetForm() {
+            document.getElementById('formTitle').innerText = "Enregistrer un animal";
+            document.getElementById('animalId').value = "";
+            document.getElementById('animalForm').reset();
+            setSex('U');
+            removePhoto();
+            document.getElementById('animalCategory').value = "";
+            document.getElementById('animalIsHibernating').checked = false;
+            document.getElementById('animalIsDeceased').checked = false;
+            toggleHibernationDates();
+            onCategoryChange();
+        }
+
+        // OUTILS DIVERS (DATES, AGES, TOAST)
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('fr-FR', options);
+        }
+
+        function calculateAge(dateString) {
+            if (!dateString) return "";
+            const birthDate = new Date(dateString);
+            const today = new Date();
+            let ageYears = today.getFullYear() - birthDate.getFullYear();
+            let ageMonths = today.getMonth() - birthDate.getMonth();
+
+            if (ageMonths < 0 || (ageMonths === 0 && today.getDate() < birthDate.getDate())) {
+                ageYears--;
+                ageMonths += 12;
+            }
+
+            if (ageYears === 0) {
+                if (ageMonths === 0) {
+                    const days = Math.floor((today - birthDate) / (1000 * 60 * 60 * 24));
+                    return `${days} j`;
+                }
+                return `${ageMonths} mois`;
+            }
+            return `${ageYears} an${ageYears > 1 ? 's' : ''} ${ageMonths > 0 ? `et ${ageMonths} m` : ''}`;
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+
+            msg.innerText = message;
+            
+            if (type === 'success') {
+                icon.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>`;
+            } else if (type === 'error') {
+                icon.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-400 text-sm"></i>`;
+            } else {
+                icon.innerHTML = `<i class="fa-solid fa-lightbulb text-amber-400 text-sm"></i>`;
+            }
+
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 3000);
+        }
+
+        // EXPORTATION & IMPORTATION DES DONNÉES EN JSON
+        function exportData() {
+            if (state.animals.length === 0) {
+                showToast("⚠️ Votre liste est vide. Aucune donnée à exporter.", "error");
+                return;
+            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.animals, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `AnimaDex_Export_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("💾 Exportation réussie !", "success");
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        const isValid = imported.every(x => x.id && x.name && x.category);
+                        if (isValid) {
+                            state.animals = imported;
+                            saveToLocalStorage();
+                            renderAnimals();
+                            closeSettingsModal();
+                            showToast("📂 Importation réussie !", "success");
+                        } else {
+                            showToast("⚠️ Fichier JSON non conforme.", "error");
+                        }
+                    } else {
+                        showToast("⚠️ Format invalide. Un tableau d'animaux est attendu.", "error");
+                    }
+                } catch (err) {
+                    showToast("⚠️ Erreur de lecture du fichier.", "error");
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
